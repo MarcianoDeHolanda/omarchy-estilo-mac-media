@@ -1,6 +1,7 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell.Io
-import qs.Commons
 import qs.Commons as Commons
 
 Row {
@@ -9,12 +10,12 @@ Row {
 
   readonly property int bandCount: 10
   property var levels: []
-  spacing: Style.space(2)
+  spacing: Commons.Style.space(2)
 
   onReactingChanged: if (!reacting) levels = []
 
   Process {
-    command: ["/usr/bin/python3", Qt.resolvedUrl("spectrum.py").toString().replace(/^file:\/\//, "")]
+    command: ["/usr/bin/python3", decodeURIComponent(Qt.resolvedUrl("spectrum.py").toString().replace(/^file:\/\//, ""))]
     running: root.reacting
     stdout: SplitParser {
       onRead: function(line) {
@@ -36,14 +37,14 @@ Row {
       readonly property real level: Math.min(1, Math.max(0, Number(root.levels[index]) || 0))
 
       anchors.verticalCenter: parent.verticalCenter
-      width: Math.max(2, Style.space(3))
-      height: Style.space(3 + 21 * level)
+      width: Math.max(2, Commons.Style.space(3))
+      height: Commons.Style.space(3 + 21 * level)
       radius: width / 2
       color: Commons.Color.accent
       opacity: 0.28 + level * 0.72
 
-      Behavior on height { NumberAnimation { duration: Style.duration(85); easing.type: Easing.OutCubic } }
-      Behavior on opacity { NumberAnimation { duration: Style.duration(85) } }
+      Behavior on height { NumberAnimation { duration: Commons.Style.duration(85); easing.type: Easing.OutCubic } }
+      Behavior on opacity { NumberAnimation { duration: Commons.Style.duration(85) } }
     }
   }
 }

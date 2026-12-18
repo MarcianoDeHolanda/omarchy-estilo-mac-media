@@ -2,9 +2,11 @@
 
 MPRIS miniplayer with playback controls, a spectrum meter, and optional synchronized lyrics and cover art.
 
+![Estilo Mac Media with its playback controls and synchronized lyrics](preview.png)
+
 ## Install
 
-Requires Omarchy 4.6.1 or newer. Tested against Omarchy 4.6.1.
+Compatible with Omarchy 4.5 and 4.6+. The widget has been tested in the Omarchy 4.6.1 shell.
 
 ```sh
 omarchy plugin add https://github.com/MarcianoDeHolanda/omarchy-estilo-mac-media.git --enable
@@ -27,3 +29,9 @@ omarchy plugin remove notta.estilo-mac-media
 ```
 
 [Estilo Mac theme](https://github.com/MarcianoDeHolanda/omarchy-estilo-mac-theme) · [MIT License](LICENSE)
+
+## Preview credits
+
+The preview uses a demo track and lyrics. The background is [Mountain peak emerging from soft clouds by Pascal Debrunner](https://unsplash.com/photos/mountain-peak-emerging-from-soft-clouds-at-dawn-3jacF_oRSQA), and the demo cover is a crop of [Snowy mountain peaks under a pink sky by Diego PH](https://unsplash.com/photos/snowy-mountain-peaks-under-pink-sky-VmRxRz0gD_s). The photographs are available under the [Unsplash License](https://unsplash.com/license).
+
+The translucent popup is based on Omarchy's [PopupCard](https://github.com/omacom/omarchy/blob/quattro/shell/Ui/PopupCard.qml).

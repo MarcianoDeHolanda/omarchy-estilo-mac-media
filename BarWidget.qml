@@ -1,15 +1,20 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Effects
 import Quickshell.Io
 import Quickshell.Services.Mpris
-import qs.Commons
 import qs.Commons as Commons
-import qs.Ui
+import qs.Ui as Ui
 import "Lyrics.js" as Lyrics
 
-BarWidget {
+Ui.BarWidget {
   id: root
   moduleName: "notta.estilo-mac-media"
+
+  // Omarchy exposes these groups as QtObject; the token names live on each group.
+  readonly property var typography: Commons.Style.font
+  readonly property var popupPalette: Commons.Color.popups
 
   readonly property var players: Mpris.players.values.filter(p => p.canControl && p.trackTitle)
   readonly property var playing: players.find(p => p.isPlaying && !p.dbusName.includes("mpris-proxy"))
@@ -37,8 +42,8 @@ BarWidget {
   property int currentLine: -1
   property string lyricsStatus: ""
 
-  implicitWidth: player ? chip.implicitWidth : 0
-  implicitHeight: barSize
+  implicitWidth: !player ? 0 : root.vertical ? root.barSize : chip.implicitWidth
+  implicitHeight: !player ? 0 : root.vertical ? chip.implicitHeight : root.barSize
   visible: !!player
 
   onPlayingChanged: if (playing) lastPlayer = playing
@@ -123,7 +128,7 @@ BarWidget {
     if (player.volumeSupported && Number.isFinite(player.volume)) {
       player.volume = Math.max(0, Math.min(1, player.volume + direction * 0.05))
     } else {
-      Util.execArgv(["omarchy-audio-output-volume", direction > 0 ? "raise" : "lower"])
+      Commons.Util.execArgv(["omarchy-audio-output-volume", direction > 0 ? "raise" : "lower"])
     }
   }
 
@@ -176,9 +181,9 @@ BarWidget {
     }
   }
 
-  Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
-  WidgetButton {
+  Ui.WidgetButton {
     id: chip
     anchors.fill: parent
     bar: root.bar
@@ -195,7 +200,7 @@ BarWidget {
     bar: root.bar
     owner: root
     open: root.popupOpen
-    contentWidth: popup.fittedContentWidth(Style.space(450))
+    contentWidth: popup.fittedContentWidth(Commons.Style.space(450))
     contentHeight: popup.fittedContentHeight(content.implicitHeight)
 
     Flickable {
@@ -209,17 +214,17 @@ BarWidget {
       Column {
         id: content
         width: parent.width
-        spacing: Style.space(8)
+        spacing: Commons.Style.space(8)
 
         Row {
           width: parent.width
-          spacing: Style.space(12)
+          spacing: Commons.Style.space(12)
 
           Rectangle {
             id: cover
-            width: Style.space(58)
+            width: Commons.Style.space(58)
             height: width
-            radius: Style.space(10)
+            radius: Commons.Style.space(10)
             color: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.16)
 
             Text {
@@ -228,11 +233,11 @@ BarWidget {
               text: "󰎆"
               textFormat: Text.PlainText
               color: Commons.Color.accent
-              font.family: Style.font.family
-              font.pixelSize: Style.font.iconLarge
+              font.family: root.typography.family
+              font.pixelSize: root.typography.iconLarge
             }
 
-            SizedImage {
+            Ui.SizedImage {
               id: artwork
               anchors.fill: parent
               url: root.popupOpen ? root.artworkUrl() : ""
@@ -256,16 +261,16 @@ BarWidget {
           Column {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.max(0, parent.width - cover.width - spectrum.width - parent.spacing * 2)
-            spacing: Style.space(4)
+            spacing: Commons.Style.space(4)
 
             Text {
               width: parent.width
               text: root.title.slice(0, 240)
               textFormat: Text.PlainText
               wrapMode: Text.Wrap
-              color: Commons.Color.popups.text
-              font.family: Style.font.family
-              font.pixelSize: Style.font.subtitle
+              color: root.popupPalette.text
+              font.family: root.typography.family
+              font.pixelSize: root.typography.subtitle
               font.bold: true
             }
             Text {
@@ -274,22 +279,22 @@ BarWidget {
               text: root.artist.slice(0, 240)
               textFormat: Text.PlainText
               wrapMode: Text.Wrap
-              color: Commons.Color.popups.text
+              color: root.popupPalette.text
               opacity: 0.75
-              font.family: Style.font.family
-              font.pixelSize: Style.font.body
+              font.family: root.typography.family
+              font.pixelSize: root.typography.body
             }
           }
 
           Spectrum {
             id: spectrum
             anchors.verticalCenter: parent.verticalCenter
-            reacting: root.popupOpen && !!root.player?.isPlaying && !Style.reduceMotion
+            reacting: root.popupOpen && !!root.player?.isPlaying && !Commons.Style.reduceMotion
           }
         }
         Row {
           anchors.horizontalCenter: parent.horizontalCenter
-          spacing: Style.space(4)
+          spacing: Commons.Style.space(4)
           LayoutMirroring.enabled: false
           LayoutMirroring.childrenInherit: true
 
@@ -309,7 +314,7 @@ BarWidget {
           id: progressRow
           width: parent.width
           visible: root.duration > 0
-          spacing: Style.space(6)
+          spacing: Commons.Style.space(6)
           LayoutMirroring.enabled: false
           LayoutMirroring.childrenInherit: true
 
@@ -318,7 +323,7 @@ BarWidget {
             text: root.player?.positionSupported ? root.timeLabel(progress.liveValue) : "–:––"
           }
 
-          PanelSlider {
+          Ui.PanelSlider {
             id: progress
             property string scrubTrack: root.trackKey
 
@@ -327,11 +332,11 @@ BarWidget {
             value: Math.min(root.playbackPosition, root.duration)
             enabled: root.canScrub
             step: 5
-            knobSize: Style.space(8)
-            trackHeight: Style.space(3)
+            knobSize: Commons.Style.space(8)
+            trackHeight: Commons.Style.space(3)
             fillColor: Commons.Color.accent
             knobColor: Commons.Color.accent
-            trackColor: Qt.rgba(Commons.Color.popups.text.r, Commons.Color.popups.text.g, Commons.Color.popups.text.b, 0.24)
+            trackColor: Qt.rgba(root.popupPalette.text.r, root.popupPalette.text.g, root.popupPalette.text.b, 0.24)
             Accessible.name: strings.t("position")
 
             onDraggingChanged: if (dragging) scrubTrack = root.trackKey
@@ -351,7 +356,7 @@ BarWidget {
           }
         }
 
-        PanelSeparator { width: parent.width }
+        Ui.PanelSeparator { width: parent.width }
 
         Text {
           width: parent.width
@@ -360,22 +365,22 @@ BarWidget {
           wrapMode: Text.Wrap
           textFormat: Text.PlainText
           text: strings.t("onlineDetails")
-          color: Commons.Color.popups.text
-          font.family: Style.font.family
-          font.pixelSize: Style.font.body
+          color: root.popupPalette.text
+          font.family: root.typography.family
+          font.pixelSize: root.typography.body
         }
 
-        Button {
+        Ui.Button {
           anchors.horizontalCenter: parent.horizontalCenter
           text: strings.t(root.onlineMediaEnabled ? "disableOnline" : "enableOnline")
-          foreground: Commons.Color.popups.text
+          foreground: root.popupPalette.text
           onClicked: root.onlineMediaEnabled = !root.onlineMediaEnabled
         }
 
         Column {
           visible: root.onlineMediaEnabled
           width: parent.width
-          spacing: Style.space(3)
+          spacing: Commons.Style.space(3)
 
           Repeater {
             model: 3
@@ -387,28 +392,28 @@ BarWidget {
               readonly property bool highlighted: !!line?.active
 
               width: parent.width
-              height: Math.max(Style.space(22), lyricText.implicitHeight + 2 * lyricRow.inset)
-              radius: Style.space(6)
+              height: Math.max(Commons.Style.space(22), lyricText.implicitHeight + 2 * lyricRow.inset)
+              radius: Commons.Style.space(6)
               visible: !!line || root.visibleLines.length > 0
-              color: highlighted ? Qt.rgba(accent.r, accent.g, accent.b, 0.14) : "transparent"
+              color: lyricRow.highlighted ? Qt.rgba(lyricRow.accent.r, lyricRow.accent.g, lyricRow.accent.b, 0.14) : "transparent"
               readonly property color accent: Commons.Color.accent
-              readonly property int inset: Style.space(4)
-              Behavior on color { ColorAnimation { duration: Style.duration(170) } }
+              readonly property int inset: Commons.Style.space(4)
+              Behavior on color { ColorAnimation { duration: Commons.Style.duration(170) } }
 
               Text {
                 id: lyricText
-                width: Math.max(0, parent.width - Style.space(12))
+                width: Math.max(0, parent.width - Commons.Style.space(12))
                 anchors.centerIn: parent
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 textFormat: Text.PlainText
                 text: lyricRow.line?.text ?? ""
-                color: lyricRow.highlighted ? lyricRow.accent : Commons.Color.popups.text
+                color: lyricRow.highlighted ? lyricRow.accent : root.popupPalette.text
                 opacity: lyricRow.highlighted ? 1 : root.canSync ? 0.66 : 0.9
-                font.family: Style.font.family
-                font.pixelSize: Style.font.body
+                font.family: root.typography.family
+                font.pixelSize: root.typography.body
                 font.bold: lyricRow.highlighted
-                onTextChanged: if (lyricRow.highlighted && !Style.reduceMotion) emphasis.restart()
+                onTextChanged: if (lyricRow.highlighted && !Commons.Style.reduceMotion) emphasis.restart()
 
                 NumberAnimation {
                   id: emphasis
@@ -416,9 +421,9 @@ BarWidget {
                   property: "scale"
                   from: 0.97
                   to: 1
-                  duration: Style.duration(180)
+                  duration: Commons.Style.duration(180)
                   easing.type: Easing.Bezier
-                  easing.bezierCurve: Style.easeOut
+                  easing.bezierCurve: Commons.Style.easeOut
                 }
               }
             }
@@ -431,17 +436,17 @@ BarWidget {
             wrapMode: Text.Wrap
             textFormat: Text.PlainText
             text: strings.t(root.lyricsStatus || (root.artist ? "loading" : "missing"))
-            color: Commons.Color.popups.text
+            color: root.popupPalette.text
             opacity: 0.75
-            font.family: Style.font.family
-            font.pixelSize: Style.font.body
+            font.family: root.typography.family
+            font.pixelSize: root.typography.body
           }
 
-          Button {
+          Ui.Button {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: root.lyricsStatus === "unavailable"
             text: strings.t("retry")
-            foreground: Commons.Color.popups.text
+            foreground: root.popupPalette.text
             onClicked: {
               root.lyricsStatus = ""
               root.loadLyrics()
@@ -451,7 +456,7 @@ BarWidget {
           Row {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: !root.canSync && root.plainLines.length > 0
-            spacing: Style.space(4)
+            spacing: Commons.Style.space(4)
 
             Control {
               visible: root.plainLines.length > 3
@@ -465,10 +470,10 @@ BarWidget {
               anchors.verticalCenter: parent.verticalCenter
               text: strings.t("unsynced")
               textFormat: Text.PlainText
-              color: Commons.Color.popups.text
+              color: root.popupPalette.text
               opacity: 0.65
-              font.family: Style.font.family
-              font.pixelSize: Style.font.body
+              font.family: root.typography.family
+              font.pixelSize: root.typography.body
             }
 
             Control {
@@ -487,17 +492,17 @@ BarWidget {
   component Timestamp: Text {
     anchors.verticalCenter: parent.verticalCenter
     textFormat: Text.PlainText
-    color: Commons.Color.popups.text
+    color: root.popupPalette.text
     opacity: 0.7
-    font.family: Style.font.family
-    font.pixelSize: Style.font.body
+    font.family: root.typography.family
+    font.pixelSize: root.typography.body
   }
 
-  component Control: Button {
+  component Control: Ui.Button {
     Accessible.name: tooltipText
-    foreground: Commons.Color.popups.text
-    horizontalPadding: Style.space(6)
-    verticalPadding: Style.space(5)
+    foreground: root.popupPalette.text
+    horizontalPadding: Commons.Style.space(6)
+    verticalPadding: Commons.Style.space(5)
     opacity: enabled ? 1 : 0.35
   }
 }
