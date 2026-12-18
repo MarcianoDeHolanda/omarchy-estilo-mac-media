@@ -1,0 +1,20 @@
+{
+  "previous": "Previous",
+  "pause": "Pause",
+  "play": "Play",
+  "next": "Next",
+  "lower": "Volume down",
+  "raise": "Volume up",
+  "loading": "Looking up lyrics…",
+  "missing": "No lyrics for this track on LRCLIB.",
+  "unavailable": "LRCLIB could not be reached.",
+  "unsynced": "Unsynced lyrics",
+  "previousLines": "Previous lines",
+  "nextLines": "Next lines",
+  "retry": "Retry",
+  "position": "Playback position",
+  "media": "Estilo Mac Media",
+  "enableOnline": "Enable online lyrics and artwork",
+  "disableOnline": "Disable online lyrics and artwork",
+  "onlineDetails": "LRCLIB receives the title, artist, album, and track duration. Spotify or YouTube may receive artwork requests."
+}

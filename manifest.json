@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "notta.estilo-mac-media",
+  "name": "Estilo Mac Media",
+  "version": "1.0.0",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Estilo Mac Media",
+    "category": "Media",
+    "allowMultiple": false,
+    "description": "MPRIS miniplayer with playback controls, a spectrum meter, and optional synchronized lyrics and cover art.",
+    "defaultSection": "centerEnd"
+  },
+  "description": "MPRIS miniplayer with playback controls, a spectrum meter, and optional synchronized lyrics and cover art.",
+  "author": "MarcianoDeHolanda"
+}

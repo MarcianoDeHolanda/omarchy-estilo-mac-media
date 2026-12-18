@@ -1,0 +1,20 @@
+{
+  "previous": "Anterior",
+  "pause": "Pausar",
+  "play": "Reproducir",
+  "next": "Siguiente",
+  "lower": "Bajar volumen",
+  "raise": "Subir volumen",
+  "loading": "Buscando letras…",
+  "missing": "No hay letras para esta canción en LRCLIB.",
+  "unavailable": "No se pudo consultar LRCLIB.",
+  "unsynced": "Letra sin sincronizar",
+  "previousLines": "Líneas anteriores",
+  "nextLines": "Siguientes líneas",
+  "retry": "Reintentar",
+  "position": "Posición de reproducción",
+  "media": "Estilo Mac · Reproductor",
+  "enableOnline": "Activar letras y portadas en línea",
+  "disableOnline": "Desactivar letras y portadas en línea",
+  "onlineDetails": "LRCLIB recibe el título, el artista, el álbum y la duración. Spotify o YouTube pueden recibir solicitudes de portadas."
+}
